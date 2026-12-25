@@ -24,29 +24,20 @@ const CommentItem = props => {
       </div>
 
       <div className="colmitem">
-        {islike ? (
-          <button type="button" onClick={onLikeChange}>
-            <img
-              className="img2"
-              src="https://assets.ccbp.in/frontend/react-js/comments-app/liked-img.png"
-              alt="like"
-            />
-          </button>
-        ) : (
-          <button type="button" onClick={onLikeChange}>
-            <img
-              src="https://assets.ccbp.in/frontend/react-js/comments-app/like-img.png"
-              alt="like"
-            />
-          </button>
-        )}
-        <button type="button">
+        <button type="button" aria-label="Like comment" aria-pressed={islike} onClick={onLikeChange}>
+          <img
+            className="img2"
+            src={islike
+              ? 'https://assets.ccbp.in/frontend/react-js/comments-app/liked-img.png'
+              : 'https://assets.ccbp.in/frontend/react-js/comments-app/like-img.png'}
+            alt=""
+          />
+        </button>
+        <button type="button" aria-label="Delete comment" onClick={onDeleteitem} data-testid="delete">
           <img
             src="https://assets.ccbp.in/frontend/react-js/comments-app/delete-img.png"
-            alt="delete"
+            alt=""
             className="img2"
-            onClick={onDeleteitem}
-            data-testid="delete"
           />
         </button>
       </div>

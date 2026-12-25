@@ -31,7 +31,7 @@ class Comments extends Component {
     this.setState(prevState => ({
       allComments: prevState.allComments.map(eachContact => {
         if (id === eachContact.id) {
-          return {...eachContact, islike: !eachContact.isFavorite}
+          return {...eachContact, islike: !eachContact.islike}
         }
         return eachContact
       }),
@@ -48,7 +48,9 @@ class Comments extends Component {
 
   onAddComment = event => {
     event.preventDefault()
-    const {name, comment} = this.state
+    const name = this.state.name.trim()
+    const comment = this.state.comment.trim()
+    if (!name || !comment) return
     const newComment = {
       id: uuidv4(),
       name,
@@ -72,23 +74,27 @@ class Comments extends Component {
           <div className="inputColumn">
             <h1>Comments</h1>
             <p>Say something about 4.0 Technologies</p>
-            <form className="inputColumn">
+            <form className="inputColumn" onSubmit={this.onAddComment}>
               <input
                 placeholder="Your Name"
+                aria-label="Your Name"
+                required
                 value={name}
                 onChange={this.nameUpdate}
               />
               <textarea
                 placeholder="Your Comment"
+                aria-label="Your Comment"
+                required
                 rows="4"
                 cols="50"
                 onChange={this.commentUpdate}
                 value={comment}
               />
+              <button className="count" type="submit">
+                Add comment
+              </button>
             </form>
-            <button className="count" type="submit" onClick={this.onAddComment}>
-              Add comment
-            </button>
           </div>
           <div className="imagebg">
             <img
