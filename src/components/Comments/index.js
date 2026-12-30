@@ -3,6 +3,7 @@ import {Component} from 'react'
 import {v4 as uuidv4} from 'uuid'
 import './index.css'
 import CommentItem from '../CommentItem'
+import {readComments, saveComments, editComment} from '../../utils/comments.mjs'
 
 const initialContainerBackgroundClassNames = [
   'amber',
@@ -17,7 +18,15 @@ const initialContainerBackgroundClassNames = [
 // Write your code here
 const alComments = []
 class Comments extends Component {
-  state = {allComments: alComments, name: '', comment: ''}
+  state = {allComments: readComments(window.localStorage), name: '', comment: ''}
+
+  componentDidUpdate(prevProps, prevState) {
+    if (prevState.allComments !== this.state.allComments) saveComments(window.localStorage, this.state.allComments)
+  }
+
+  onEdit = (id, text) => {
+    this.setState(prev => ({allComments: editComment(prev.allComments, id, text)}))
+  }
 
   commentUpdate = event => {
     this.setState({comment: event.target.value})
@@ -56,7 +65,7 @@ class Comments extends Component {
       name,
       comment,
       islike: false,
-      lasttime: formatDistanceToNow(new Date()),
+      createdAt: new Date().toISOString(),
     }
     this.setState(prevState => ({
       allComments: [...prevState.allComments, newComment],
@@ -115,6 +124,7 @@ class Comments extends Component {
               <CommentItem
                 key={arr.id}
                 arr={arr}
+                onEdit={this.onEdit}
                 onLikeComment={this.onLikeComment}
                 onDelete={this.onDelete}
               />
