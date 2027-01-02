@@ -3,7 +3,7 @@ import {Component} from 'react'
 import {v4 as uuidv4} from 'uuid'
 import './index.css'
 import CommentItem from '../CommentItem'
-import {readComments, saveComments, editComment} from '../../utils/comments.mjs'
+import {readComments, saveComments, editComment, selectComments} from '../../utils/comments.mjs'
 
 const initialContainerBackgroundClassNames = [
   'amber',
@@ -18,7 +18,7 @@ const initialContainerBackgroundClassNames = [
 // Write your code here
 const alComments = []
 class Comments extends Component {
-  state = {allComments: readComments(window.localStorage), name: '', comment: ''}
+  state = {allComments: readComments(window.localStorage), name: '', comment: '', query: '', likedOnly: false, order: 'oldest'}
 
   componentDidUpdate(prevProps, prevState) {
     if (prevState.allComments !== this.state.allComments) saveComments(window.localStorage, this.state.allComments)
@@ -75,7 +75,8 @@ class Comments extends Component {
   }
 
   render() {
-    const {allComments, name, comment} = this.state
+    const {allComments, name, comment, query, likedOnly, order} = this.state
+    const visible = selectComments(allComments, query, likedOnly, order)
 
     return (
       <div className="topbg">
@@ -119,8 +120,22 @@ class Comments extends Component {
             <span className="count">{allComments.length}</span>
             <p> Comments</p>
           </div>
+          <div>
+            <label htmlFor="comment-search">Search comments</label>
+            <input id="comment-search" type="search" value={query}
+              onChange={event => this.setState({query: event.target.value})} />
+            <button type="button" aria-pressed={likedOnly}
+              onClick={() => this.setState({likedOnly: !likedOnly})}>Liked only</button>
+            <label htmlFor="comment-order">Order</label>
+            <select id="comment-order" value={order}
+              onChange={event => this.setState({order: event.target.value})}>
+              <option value="oldest">Oldest first</option>
+              <option value="newest">Newest first</option>
+            </select>
+          </div>
+          {visible.length === 0 && <p role="status">No matching comments.</p>}
           <ul>
-            {allComments.map(arr => (
+            {visible.map(arr => (
               <CommentItem
                 key={arr.id}
                 arr={arr}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readComments, saveComments, editComment} from '../src/utils/comments.mjs'
+import {readComments, saveComments, editComment, selectComments} from '../src/utils/comments.mjs'
 test('edits only the selected comment and rejects blank edits', () => {
   const items = [{id:'a', comment:'old'}, {id:'b', comment:'other'}]
   assert.deepEqual(editComment(items, 'a', ' new '), [{id:'a', comment:'new'}, items[1]])
@@ -13,4 +13,11 @@ test('persists comments and tolerates corrupt storage', () => {
   assert.equal(saveComments(storage, items), true)
   assert.deepEqual(readComments(storage), items)
   assert.deepEqual(readComments({getItem: () => '{'}), [])
+})
+
+test('filters and reverses comments without changing stored order', () => {
+  const items = [{name:'Sam', comment:'Hello', islike:true}, {name:'Jo', comment:'World', islike:false}]
+  assert.deepEqual(selectComments(items, ' HEL ', true), [items[0]])
+  assert.deepEqual(selectComments(items, '', false, 'newest'), [items[1], items[0]])
+  assert.equal(items[0].name, 'Sam')
 })

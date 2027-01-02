@@ -14,3 +14,12 @@ export function editComment(items, id, text) {
   const comment = text.trim()
   return comment ? items.map(item => item.id === id ? {...item, comment} : item) : items
 }
+
+export function selectComments(items, query = '', likedOnly = false, order = 'oldest') {
+  const term = query.trim().toLowerCase()
+  const result = items.filter(item =>
+    (!likedOnly || item.islike) &&
+    (item.name.toLowerCase().includes(term) || item.comment.toLowerCase().includes(term))
+  )
+  return order === 'newest' ? result.reverse() : result
+}
